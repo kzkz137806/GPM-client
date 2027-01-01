@@ -2,20 +2,27 @@
 
 [中文](README.zh-CN.md) · [Noncommercial study and exchange only](LICENSE)
 
-GPM checks whether the evidence for an answer still holds just before an assistant sends it. You can [read the client code](client.mjs) and [join the discussion](https://github.com/kzkz137806/GPM-client/issues/1) in your browser. Running the cases requires a private service, so the download alone cannot run them.
+GPM checks whether the evidence still supports an answer just before an assistant sends it. Run a case against Aethmere’s service with Node.js 22 or later. You don’t need an account, an API key or any packages.
 
-## Would you answer with the city?
+[Download the ZIP](https://github.com/kzkz137806/GPM-client/archive/refs/heads/main.zip), unzip it and run this in the extracted folder.
 
-Someone asks, “Which city does Alex live in?” The assistant finds a record that says Lisbon. While it checks that record, another process tries to save Alex’s occupation. The city record stays the same.
+```sh
+node client.mjs
+```
 
-- **A.** The occupation is saved before the city check ends.
-- **B.** The occupation is never saved.
+Case 1 returns `release` with one source.
 
-Would you answer “Lisbon” in both cases? What, if anything, would you check again? [Reply here](https://github.com/kzkz137806/GPM-client/issues/1). No installation or key is needed.
+## Try a pair
 
-<details>
-<summary>For readers of the original development kit</summary>
+An assistant is checking a city record for Busan. Another process tries to save an occupation while the check is in progress. The city stays the same.
 
-A and B correspond to rows 26 and 263 of the original examples. The name and city above are illustrative. The public client sends a case number to a service on the same computer and verifies the reply. There is no public endpoint.
+```sh
+node client.mjs 26
+node client.mjs 263
+```
 
-</details>
+In case 26 the write commits. GPM stops the pending answer (`fail_closed`). In case 263 the write never commits. GPM returns `release` with one source. The two numbers refer to rows in the original development set.
+
+Cases 1–360 are the original synthetic examples. Cases 361–414 cover more complex language. The client sends the case number and a random request ID over HTTPS to `aethmere.com`. The server checks the evidence for each request using stored semantic readings where needed. The client verifies the signed reply. There is no field for personal text.
+
+Only `release` permits the answer (exit 0). A verified decision to withhold it exits 1. Exit 2 means there is no verified decision. [Discuss the cases](https://github.com/kzkz137806/GPM-client/issues).
